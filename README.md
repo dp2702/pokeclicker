@@ -74,3 +74,7 @@ After this command completes you can now publish this to your GitHub pages branc
 npm run publish
 ```
 Which by default will push to the `master` branch
+
+## Hosting a fork on GitHub Pages
+
+The site must be built before GitHub Pages can serve it; the repository root is not the finished game. In your fork, open **Settings → Pages**, set the build and deployment source to **GitHub Actions**, and push to the `develop` branch. The `Deploy to GitHub Pages` workflow builds the site into `/docs` and publishes it at `https://<owner>.github.io/pokeclicker/`. You can also start a deployment from the Actions tab.
