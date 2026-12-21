@@ -22,7 +22,8 @@
 
         <div class="new-import-buttons justify-content-center container row">
             <label class="btn btn-success col-md-4 col-xs-12 mx-1" onclick="Save.key = Rand.string(6); document.querySelector('#saveSelector').remove(); App.start();">New Save</label>
-            <label for="import-save" class="btn btn-warning col-md-4 col-xs-12 mx-1" onclick="Save.key = Rand.string(6);">Import Save</label>
+            <button type="button" class="btn btn-warning col-md-4 col-xs-12 mx-1"
+                    onclick="Save.key = Rand.string(6); $('#importSaveModal').modal('show');">Import Save</button>
         </div>
 
     </div>
@@ -31,6 +32,30 @@
         <a class="dropdown-item" href="#">Action</a>
         <a class="dropdown-item" href="#">Another action</a>
         <a class="dropdown-item" href="#">Something else here</a>
+    </div>
+</div>
+
+<div class="modal fade noselect" id="importSaveModal" tabindex="-1" role="dialog" aria-labelledby="importSaveModalLabel">
+    <div class="modal-dialog modal-dialog-centered modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="importSaveModalLabel">Import Save</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <label for="import-save-selector-string">Paste save data</label>
+                <textarea class="form-control mb-2" id="import-save-selector-string" rows="5"
+                          placeholder="Paste copied save data here"></textarea>
+                <button type="button" class="btn btn-primary btn-block"
+                        onclick="Save.loadFromString(document.querySelector('#import-save-selector-string').value)">Import Pasted Save</button>
+                <hr>
+                <input type="file" id="import-save-selector" accept=".txt" style="display:none;"
+                       onchange="Save.loadFromFile(this.files[0])">
+                <label for="import-save-selector" class="btn btn-secondary btn-block mb-0">Choose a .txt save file</label>
+            </div>
+        </div>
     </div>
 </div>
 

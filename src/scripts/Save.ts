@@ -87,7 +87,7 @@ class Save {
             }
             Notifier.notify({
                 title: 'Save copied',
-                message: 'Please paste the clipboard contents into a new \'.txt\' file.',
+                message: 'Paste the clipboard contents into the save import field.',
                 type: NotificationConstants.NotificationOption.info,
             });
         } catch (err) {
@@ -197,41 +197,62 @@ class Save {
         return res;
     }
 
-    public static loadFromFile(file) {
-        const fileToRead = file;
-        const fr = new FileReader();
-        fr.readAsText(fileToRead);
+    public static loadFromFile(file: File) {
+        if (!file) {
+            return;
+        }
 
-        setTimeout(() => {
-            try {
-                const decoded = SaveSelector.atob(fr.result as string);
-                console.debug('decoded:', decoded);
-                const json = JSON.parse(decoded);
-                console.debug('json:', json);
-                if (decoded && json && json.player && json.save) {
-                    localStorage.setItem(`player${Save.key}`, JSON.stringify(json.player));
-                    localStorage.setItem(`save${Save.key}`, JSON.stringify(json.save));
-                    if (json.settings) {
-                        localStorage.setItem(`settings${Save.key}`, JSON.stringify(json.settings));
-                    } else {
-                        localStorage.removeItem(`settings${Save.key}`);
-                    }
-                    // Prevent the old save from being saved again
-                    window.onbeforeunload = () => {};
-                    location.reload();
-                } else {
-                    Notifier.notify({
-                        message: 'This is not a valid decoded savefile',
-                        type: NotificationConstants.NotificationOption.danger,
-                    });
-                }
-            } catch (err) {
+        const fr = new FileReader();
+        fr.onload = () => {
+            if (typeof fr.result === 'string') {
+                this.loadFromString(fr.result);
+            } else {
                 Notifier.notify({
-                    message: 'This is not a valid savefile',
+                    message: 'Unable to read this savefile',
                     type: NotificationConstants.NotificationOption.danger,
                 });
             }
-        }, 1000);
+        };
+        fr.onerror = () => {
+            Notifier.notify({
+                message: 'Unable to read this savefile',
+                type: NotificationConstants.NotificationOption.danger,
+            });
+        };
+        fr.readAsText(file);
+    }
+
+    public static loadFromString(saveString: string) {
+        let json;
+        try {
+            const decoded = SaveSelector.atob(saveString.trim());
+            json = JSON.parse(decoded);
+        } catch (err) {
+            Notifier.notify({
+                message: 'This is not a valid savefile',
+                type: NotificationConstants.NotificationOption.danger,
+            });
+            return;
+        }
+
+        if (!json || !json.player || !json.save) {
+            Notifier.notify({
+                message: 'This is not a valid decoded savefile',
+                type: NotificationConstants.NotificationOption.danger,
+            });
+            return;
+        }
+
+        localStorage.setItem(`player${Save.key}`, JSON.stringify(json.player));
+        localStorage.setItem(`save${Save.key}`, JSON.stringify(json.save));
+        if (json.settings) {
+            localStorage.setItem(`settings${Save.key}`, JSON.stringify(json.settings));
+        } else {
+            localStorage.removeItem(`settings${Save.key}`);
+        }
+        // Prevent the old save from being saved again
+        window.onbeforeunload = () => {};
+        location.reload();
     }
 }
 

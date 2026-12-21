@@ -33,6 +33,11 @@
                     <input type="file" id="import-save" accept=".txt" style="display:none;"
                             onchange=Save.loadFromFile(this.files[0])>
                     <label for="import-save" class="btn btn-primary btn-block">Import Save</label>
+                    <label for="import-save-string">Or paste save data</label>
+                    <textarea class="form-control mb-2" id="import-save-string" rows="4"
+                              placeholder="Paste copied save data here"></textarea>
+                    <button class="btn btn-primary btn-block"
+                            onclick="Save.loadFromString(document.querySelector('#import-save-string').value)">Import Pasted Save</button>
                     <hr>
                     <h5 class="text-danger">You will not be able to recover your savefile!</h5>
                     <button class="btn btn-danger btn-block" onClick="Save.delete()">DELETE SAVE</button>
